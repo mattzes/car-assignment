@@ -132,31 +132,36 @@ export default function Home() {
 
       const result = await response.json();
       setErgebnis(result);
-
-      // Update trip counts for assigned supervisors
-      // Count how many times each supervisor was assigned
-      const assignmentCounts = result.zuweisungen.reduce((acc: any, z: any) => {
-        if (z.betreuer?.name) {
-          acc[z.betreuer.name] = (acc[z.betreuer.name] || 0) + 1;
-        }
-        return acc;
-      }, {});
-
-      const updatedBetreuer = betreuer.map((b) => {
-        const count = assignmentCounts[b.name] || 0;
-        if (count > 0) {
-          return { ...b, wie_oft_gefahren: b.wie_oft_gefahren + count };
-        }
-        return b;
-      });
-
-      setBetreuer(updatedBetreuer);
-      await saveData();
     } catch (err: any) {
       setError(err.message || 'Ein Fehler ist aufgetreten');
     } finally {
       setLoading(false);
     }
+  }
+
+  async function acceptAndSave() {
+    if (!ergebnis) return;
+
+    // Update trip counts for assigned supervisors
+    // Count how many times each supervisor was assigned
+    const assignmentCounts = ergebnis.zuweisungen.reduce((acc: any, z: any) => {
+      if (z.betreuer?.name) {
+        acc[z.betreuer.name] = (acc[z.betreuer.name] || 0) + 1;
+      }
+      return acc;
+    }, {});
+
+    const updatedBetreuer = betreuer.map((b) => {
+      const count = assignmentCounts[b.name] || 0;
+      if (count > 0) {
+        return { ...b, wie_oft_gefahren: b.wie_oft_gefahren + count };
+      }
+      return b;
+    });
+
+    setBetreuer(updatedBetreuer);
+    await saveData();
+    alert('Fahrten-Zähler wurden aktualisiert und gespeichert!');
   }
 
   function updateBetreuer(index: number, updates: Partial<Betreuer>) {
@@ -470,6 +475,18 @@ export default function Home() {
                   0
                 )}
               </div>
+            </div>
+          </div>
+
+          <div style={{ marginTop: '2rem', textAlign: 'center' }}>
+            <button
+              onClick={acceptAndSave}
+              style={{ fontSize: '1.2rem', padding: '1rem 2rem' }}
+            >
+              ✅ Annahmen & Speichern
+            </button>
+            <div style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666' }}>
+              Aktualisiert die Fahrten-Zähler der zugewiesenen Betreuer und speichert die Daten
             </div>
           </div>
         </div>
