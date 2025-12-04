@@ -346,34 +346,6 @@ export default function Home() {
         ))}
       </div>
 
-      <h2>Verfügbare Fahrzeuge (automatisch berechnet)</h2>
-      <div className="betreuer-list">
-        {generateFahrzeuge().map((fahrzeug, index) => (
-          <div key={index} className="betreuer-card">
-            <div className="betreuer-name">{fahrzeug.name}</div>
-            <div>
-              <strong>Anzahl: {fahrzeug.anzahl}</strong>
-            </div>
-            <div>
-              <strong>Passagierplätze: {fahrzeug.plaetze}</strong>
-            </div>
-            <div className="checkbox-group">
-              <input
-                type="checkbox"
-                checked={fahrzeug.ist_mtf}
-                disabled
-              />
-              <label>{fahrzeug.ist_mtf ? 'MTF' : 'Normales Auto'}</label>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div style={{ marginTop: '1rem', padding: '1rem', background: '#e7f3ff', borderRadius: '8px', fontSize: '0.9rem', color: '#004085' }}>
-        <strong>ℹ️ Hinweis:</strong> Die Fahrzeuge werden automatisch aus den Betreuern berechnet. 
-        Pro Betreuer mit Sitzplätzen &gt; 0 wird ein Auto erstellt. 
-        Die MTFs werden zusätzlich basierend auf der eingegebenen Anzahl hinzugefügt.
-      </div>
-
       <div style={{ marginTop: '2rem', textAlign: 'center' }}>
         <button
           onClick={calculate}
