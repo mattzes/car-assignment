@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { loadData, saveData } from '@/lib/data';
+import { loadData, saveData, convertBetreuerToStored } from '@/lib/data';
 import { AppData } from '@/types';
 
 export async function GET() {
@@ -16,8 +16,19 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const data: AppData = await request.json();
-    saveData(data);
+    const data: any = await request.json();
+    // Bereinige Betreuer-Daten (entferne UI-Felder falls vorhanden)
+    const cleanedBetreuer = (data.betreuer || []).map((b: any) => ({
+      name: b.name,
+      sitzplaetze: b.sitzplaetze,
+      wie_oft_gefahren: b.wie_oft_gefahren,
+    }));
+    const cleanedData: AppData = {
+      betreuer: cleanedBetreuer,
+      jugendliche: data.jugendliche ?? 0,
+      mtf_anzahl: data.mtf_anzahl ?? 1,
+    };
+    saveData(cleanedData);
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json(

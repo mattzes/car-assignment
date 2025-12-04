@@ -5,7 +5,7 @@ import { Betreuer, Fahrzeug, BerechnungErgebnis } from '@/types';
 
 export default function Home() {
   const [betreuer, setBetreuer] = useState<Betreuer[]>([]);
-  const [jugendliche, setJugendliche] = useState(27);
+  const [jugendliche, setJugendliche] = useState(0);
   const [mtfAnzahl, setMtfAnzahl] = useState(1);
   const [ergebnis, setErgebnis] = useState<BerechnungErgebnis | null>(null);
   const [loading, setLoading] = useState(false);
@@ -26,9 +26,17 @@ export default function Home() {
     try {
       const response = await fetch('/api/data');
       const data = await response.json();
-      setBetreuer(data.betreuer || []);
-      setJugendliche(data.jugendliche || 27);
-      setMtfAnzahl(data.mtf_anzahl || 1);
+      // Konvertiere gespeicherte Betreuer-Daten zu Betreuer mit Default-Werten für UI-Felder
+      const betreuerWithDefaults = (data.betreuer || []).map((b: any) => ({
+        name: b.name,
+        sitzplaetze: b.sitzplaetze,
+        wie_oft_gefahren: b.wie_oft_gefahren,
+        mtf_fahren_darf: false,
+        beim_termin_dabei: false,
+      }));
+      setBetreuer(betreuerWithDefaults);
+      setJugendliche(data.jugendliche ?? 0);
+      setMtfAnzahl(data.mtf_anzahl ?? 1);
     } catch (err) {
       console.error('Error loading data:', err);
     }
@@ -73,10 +81,16 @@ export default function Home() {
 
   async function saveData() {
     try {
+      // Entferne UI-Felder vor dem Speichern
+      const betreuerToSave = betreuer.map((b) => ({
+        name: b.name,
+        sitzplaetze: b.sitzplaetze,
+        wie_oft_gefahren: b.wie_oft_gefahren,
+      }));
       await fetch('/api/data', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ betreuer, jugendliche, mtf_anzahl: mtfAnzahl }),
+        body: JSON.stringify({ betreuer: betreuerToSave, jugendliche, mtf_anzahl: mtfAnzahl }),
       });
     } catch (err) {
       console.error('Error saving data:', err);

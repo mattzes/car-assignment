@@ -26,8 +26,15 @@ export interface BerechnungErgebnis {
   gesamt_fahrzeuge: number;
 }
 
+// Betreuer-Daten wie sie in der JSON-Datei gespeichert werden (ohne temporäre UI-Felder)
+export interface BetreuerStored {
+  name: string;
+  sitzplaetze: number;
+  wie_oft_gefahren: number;
+}
+
 export interface AppData {
-  betreuer: Betreuer[];
+  betreuer: BetreuerStored[];
   jugendliche: number;
   mtf_anzahl: number; // Anzahl verfügbarer MTFs
 }
